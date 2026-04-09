@@ -1,0 +1,2286 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+    <title>Quantum Recovery Readiness Scanner</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2307131a'/%3E%3Cpath d='M16 46V18h8l7 16 7-16h8v28h-6V28l-7 16h-4l-7-16v18z' fill='%23f0a14a'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        --bg: #07131a;
+        --bg-elevated: rgba(9, 25, 33, 0.9);
+        --bg-soft: rgba(15, 38, 49, 0.72);
+        --panel: rgba(244, 238, 222, 0.08);
+        --panel-strong: rgba(244, 238, 222, 0.12);
+        --line: rgba(244, 238, 222, 0.16);
+        --text: #f3eddc;
+        --muted: #b5c4c6;
+        --accent: #f0a14a;
+        --accent-strong: #ffcb8f;
+        --mint: #7dd3b0;
+        --mint-soft: rgba(125, 211, 176, 0.18);
+        --rose: #ff8b7b;
+        --rose-soft: rgba(255, 139, 123, 0.18);
+        --amber-soft: rgba(240, 161, 74, 0.18);
+        --shadow: 0 30px 70px rgba(0, 0, 0, 0.28);
+        --radius-xl: 28px;
+        --radius-lg: 20px;
+        --radius-md: 14px;
+        --font-sans: "Avenir Next", "Segoe UI", "Trebuchet MS", sans-serif;
+        --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua",
+          serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--text);
+        font-family: var(--font-sans);
+        background:
+          radial-gradient(circle at top right, rgba(240, 161, 74, 0.18), transparent 28%),
+          radial-gradient(circle at left 12%, rgba(125, 211, 176, 0.14), transparent 22%),
+          linear-gradient(180deg, #091923 0%, #07131a 52%, #050d12 100%);
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+          linear-gradient(rgba(243, 237, 220, 0.04) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(243, 237, 220, 0.04) 1px, transparent 1px);
+        background-size: 26px 26px;
+        mask-image: radial-gradient(circle at center, black 40%, transparent 88%);
+        opacity: 0.22;
+      }
+
+      .page {
+        position: relative;
+        width: min(1320px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 32px 0 64px;
+      }
+
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding: 32px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-xl);
+        background:
+          linear-gradient(135deg, rgba(240, 161, 74, 0.12), transparent 52%),
+          linear-gradient(180deg, rgba(244, 238, 222, 0.08), rgba(244, 238, 222, 0.03)),
+          var(--bg-elevated);
+        box-shadow: var(--shadow);
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        top: -80px;
+        right: -60px;
+        width: 260px;
+        height: 260px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(125, 211, 176, 0.22), transparent 70%);
+        filter: blur(8px);
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 14px;
+        padding: 7px 11px;
+        border: 1px solid rgba(240, 161, 74, 0.36);
+        border-radius: 999px;
+        background: rgba(240, 161, 74, 0.1);
+        color: var(--accent-strong);
+        font-size: 0.76rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        margin: 0;
+        font-family: var(--font-serif);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      h1 {
+        max-width: 12ch;
+        font-size: clamp(2.6rem, 5vw, 5rem);
+        line-height: 0.94;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.8fr) minmax(320px, 1fr);
+        gap: 26px;
+        align-items: end;
+      }
+
+      .hero-copy p,
+      .panel-intro p,
+      .method-note p,
+      .wallet-summary,
+      .portfolio-summary {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.65;
+      }
+
+      .hero-copy p {
+        max-width: 66ch;
+        margin-top: 18px;
+        font-size: 1rem;
+      }
+
+      .hero-facts {
+        display: grid;
+        gap: 14px;
+      }
+
+      .fact-card {
+        padding: 16px 18px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        background: rgba(9, 25, 33, 0.58);
+        backdrop-filter: blur(10px);
+      }
+
+      .fact-card strong {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--text);
+        font-size: 1rem;
+      }
+
+      .fact-card span {
+        color: var(--muted);
+        font-size: 0.95rem;
+        line-height: 1.5;
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(340px, 420px) minmax(0, 1fr);
+        gap: 22px;
+        margin-top: 22px;
+        align-items: start;
+      }
+
+      .panel {
+        padding: 24px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-xl);
+        background:
+          linear-gradient(180deg, rgba(244, 238, 222, 0.07), rgba(244, 238, 222, 0.03)),
+          var(--bg-soft);
+        box-shadow: var(--shadow);
+      }
+
+      .sticky-panel {
+        position: sticky;
+        top: 20px;
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .panel-head span,
+      .metric-label,
+      .mini-label,
+      .field-help,
+      .disclaimer {
+        color: var(--muted);
+      }
+
+      .sample-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 18px 0 18px;
+      }
+
+      button {
+        appearance: none;
+        border: 0;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .sample-button,
+      .secondary-button {
+        padding: 11px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: rgba(244, 238, 222, 0.06);
+        color: var(--text);
+        transition:
+          transform 140ms ease,
+          background 140ms ease,
+          border-color 140ms ease;
+      }
+
+      .sample-button:hover,
+      .secondary-button:hover,
+      .sample-button:focus-visible,
+      .secondary-button:focus-visible {
+        transform: translateY(-1px);
+        background: rgba(244, 238, 222, 0.1);
+        border-color: rgba(244, 238, 222, 0.3);
+      }
+
+      .sample-button.active {
+        background: rgba(240, 161, 74, 0.18);
+        border-color: rgba(240, 161, 74, 0.4);
+        color: var(--accent-strong);
+      }
+
+      .primary-button {
+        padding: 13px 18px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #f0a14a, #ffc483);
+        color: #112029;
+        font-weight: 800;
+        transition:
+          transform 140ms ease,
+          filter 140ms ease;
+      }
+
+      .primary-button:hover,
+      .primary-button:focus-visible {
+        transform: translateY(-1px);
+        filter: saturate(1.08);
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 420px;
+        margin-top: 8px;
+        padding: 18px;
+        border: 1px solid rgba(244, 238, 222, 0.14);
+        border-radius: 18px;
+        background: rgba(3, 11, 15, 0.72);
+        color: #f7f2e4;
+        font: 0.94rem/1.6 "SFMono-Regular", "Menlo", "Monaco", monospace;
+        resize: vertical;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      }
+
+      textarea:focus {
+        outline: 2px solid rgba(240, 161, 74, 0.28);
+        border-color: rgba(240, 161, 74, 0.38);
+      }
+
+      .action-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .field-help {
+        margin-top: 14px;
+        font-size: 0.92rem;
+        line-height: 1.6;
+      }
+
+      .schema-preview {
+        margin-top: 14px;
+        padding: 16px 18px;
+        overflow-x: auto;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--line);
+        background: rgba(3, 11, 15, 0.48);
+        color: #d8e5e2;
+        font: 0.85rem/1.55 "SFMono-Regular", "Menlo", "Monaco", monospace;
+      }
+
+      .error-banner {
+        display: none;
+        margin-top: 14px;
+        padding: 13px 15px;
+        border: 1px solid rgba(255, 139, 123, 0.4);
+        border-radius: 16px;
+        background: var(--rose-soft);
+        color: #ffd1ca;
+        line-height: 1.5;
+      }
+
+      .report-shell {
+        display: grid;
+        gap: 18px;
+      }
+
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .summary-card {
+        padding: 18px;
+        border-radius: 22px;
+        border: 1px solid var(--line);
+        background:
+          linear-gradient(180deg, rgba(244, 238, 222, 0.06), rgba(244, 238, 222, 0.03)),
+          rgba(3, 11, 15, 0.46);
+      }
+
+      .scenario-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .scenario-button {
+        display: grid;
+        gap: 8px;
+        padding: 16px;
+        border-radius: 20px;
+        border: 1px solid var(--line);
+        background: rgba(3, 11, 15, 0.42);
+        color: var(--text);
+        text-align: left;
+        transition:
+          transform 140ms ease,
+          border-color 140ms ease,
+          background 140ms ease;
+      }
+
+      .scenario-button:hover,
+      .scenario-button:focus-visible {
+        transform: translateY(-1px);
+        border-color: rgba(244, 238, 222, 0.28);
+      }
+
+      .scenario-button.active {
+        border-color: rgba(240, 161, 74, 0.42);
+        background:
+          linear-gradient(180deg, rgba(240, 161, 74, 0.14), rgba(240, 161, 74, 0.04)),
+          rgba(3, 11, 15, 0.52);
+      }
+
+      .scenario-title {
+        font-family: var(--font-serif);
+        font-size: 1.18rem;
+      }
+
+      .scenario-copy {
+        color: var(--muted);
+        font-size: 0.93rem;
+        line-height: 1.55;
+      }
+
+      .scenario-readout {
+        margin-top: 16px;
+      }
+
+      .metric-value {
+        display: block;
+        margin-top: 12px;
+        font-family: var(--font-serif);
+        font-size: clamp(2rem, 3vw, 2.8rem);
+        line-height: 0.95;
+      }
+
+      .metric-value.compact {
+        font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+        line-height: 1.08;
+      }
+
+      .metric-foot {
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 0.92rem;
+        line-height: 1.5;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 7px 11px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .status-pill.good {
+        background: var(--mint-soft);
+        color: var(--mint);
+      }
+
+      .status-pill.warn {
+        background: var(--amber-soft);
+        color: var(--accent-strong);
+      }
+
+      .status-pill.bad {
+        background: var(--rose-soft);
+        color: #ffb7ac;
+      }
+
+      .report-panel {
+        padding: 22px;
+        border-radius: var(--radius-xl);
+        border: 1px solid var(--line);
+        background:
+          linear-gradient(180deg, rgba(244, 238, 222, 0.06), rgba(244, 238, 222, 0.03)),
+          rgba(7, 19, 26, 0.88);
+      }
+
+      .report-panel header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .report-panel h3 {
+        font-size: 1.65rem;
+      }
+
+      .portfolio-summary {
+        max-width: 68ch;
+      }
+
+      .portfolio-tags,
+      .wallet-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: rgba(244, 238, 222, 0.05);
+        color: #dae6e0;
+        font-size: 0.9rem;
+      }
+
+      .lane-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .lane {
+        min-height: 100%;
+        padding: 18px;
+        border-radius: 20px;
+        border: 1px solid var(--line);
+        background: rgba(3, 11, 15, 0.42);
+      }
+
+      .lane h4 {
+        margin-bottom: 12px;
+        font-size: 1.18rem;
+      }
+
+      .lane ul,
+      .finding-list,
+      .account-list,
+      .method-list {
+        margin: 0;
+        padding-left: 18px;
+      }
+
+      .lane li,
+      .finding-list li,
+      .account-list li,
+      .method-list li {
+        margin: 0 0 11px;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .wallet-stack {
+        display: grid;
+        gap: 14px;
+      }
+
+      .wallet-focus-grid {
+        display: grid;
+        grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+        gap: 16px;
+      }
+
+      .wallet-queue {
+        display: grid;
+        gap: 10px;
+        align-content: start;
+      }
+
+      .wallet-queue-button {
+        display: grid;
+        gap: 8px;
+        width: 100%;
+        padding: 14px 15px;
+        border-radius: 18px;
+        border: 1px solid var(--line);
+        background: rgba(3, 11, 15, 0.38);
+        color: var(--text);
+        text-align: left;
+        transition:
+          transform 140ms ease,
+          border-color 140ms ease,
+          background 140ms ease;
+      }
+
+      .wallet-queue-button:hover,
+      .wallet-queue-button:focus-visible {
+        transform: translateY(-1px);
+        border-color: rgba(244, 238, 222, 0.28);
+      }
+
+      .wallet-queue-button.active {
+        border-color: rgba(240, 161, 74, 0.42);
+        background:
+          linear-gradient(180deg, rgba(240, 161, 74, 0.14), rgba(240, 161, 74, 0.04)),
+          rgba(3, 11, 15, 0.5);
+      }
+
+      .wallet-queue-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .wallet-queue-top strong {
+        font-size: 1rem;
+      }
+
+      .wallet-queue-meta {
+        color: var(--muted);
+        font-size: 0.88rem;
+        line-height: 1.45;
+      }
+
+      .wallet-highlight {
+        min-height: 100%;
+      }
+
+      .account-heat-list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .account-row {
+        display: grid;
+        gap: 4px;
+        padding: 12px 13px;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        background: rgba(3, 11, 15, 0.34);
+      }
+
+      .account-row-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .account-score {
+        color: var(--accent-strong);
+        font-weight: 800;
+      }
+
+      .account-row-meta {
+        color: var(--muted);
+        font-size: 0.92rem;
+        line-height: 1.45;
+      }
+
+      .delta-chip {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px 9px;
+        border-radius: 999px;
+        border: 1px solid rgba(240, 161, 74, 0.22);
+        background: rgba(240, 161, 74, 0.1);
+        color: var(--accent-strong);
+        font-size: 0.76rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+
+      .wallet-card {
+        padding: 20px;
+        border-radius: 22px;
+        border: 1px solid var(--line);
+        background:
+          linear-gradient(180deg, rgba(244, 238, 222, 0.06), rgba(244, 238, 222, 0.03)),
+          rgba(3, 11, 15, 0.52);
+      }
+
+      .wallet-card.good {
+        box-shadow: inset 0 0 0 1px rgba(125, 211, 176, 0.16);
+      }
+
+      .wallet-card.warn {
+        box-shadow: inset 0 0 0 1px rgba(240, 161, 74, 0.18);
+      }
+
+      .wallet-card.bad {
+        box-shadow: inset 0 0 0 1px rgba(255, 139, 123, 0.18);
+      }
+
+      .wallet-head {
+        display: flex;
+        align-items: start;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .wallet-title {
+        display: grid;
+        gap: 6px;
+      }
+
+      .wallet-title .mini-label {
+        font-size: 0.8rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .wallet-metrics {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 16px;
+      }
+
+      .wallet-metric {
+        padding: 14px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        background: rgba(9, 25, 33, 0.54);
+      }
+
+      .wallet-metric strong {
+        display: block;
+        margin-top: 8px;
+        font-size: 1.3rem;
+      }
+
+      .wallet-body {
+        display: grid;
+        grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+        gap: 18px;
+        margin-top: 18px;
+      }
+
+      .subpanel {
+        padding: 16px;
+        border-radius: 18px;
+        border: 1px solid var(--line);
+        background: rgba(9, 25, 33, 0.48);
+      }
+
+      .subpanel h5 {
+        margin: 0 0 12px;
+        font-size: 0.96rem;
+        color: var(--text);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .account-list li {
+        display: grid;
+        gap: 3px;
+      }
+
+      .account-label {
+        color: var(--text);
+        font-weight: 700;
+      }
+
+      .account-meta {
+        font-size: 0.92rem;
+      }
+
+      .empty-state {
+        padding: 38px 28px;
+        border-radius: var(--radius-xl);
+        border: 1px dashed rgba(244, 238, 222, 0.2);
+        background: rgba(244, 238, 222, 0.03);
+      }
+
+      .empty-state p {
+        margin: 10px 0 0;
+        max-width: 56ch;
+        color: var(--muted);
+        line-height: 1.65;
+      }
+
+      .method-note {
+        display: grid;
+        gap: 10px;
+      }
+
+      .credit-row {
+        margin-top: 18px;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      code {
+        padding: 0.16rem 0.38rem;
+        border-radius: 8px;
+        background: rgba(244, 238, 222, 0.08);
+        color: var(--accent-strong);
+        font-size: 0.95em;
+      }
+
+      @media (max-width: 1120px) {
+        .hero-grid,
+        .workspace,
+        .wallet-body,
+        .wallet-focus-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .sticky-panel {
+          position: static;
+        }
+
+        .summary-grid,
+        .lane-grid,
+        .scenario-grid,
+        .wallet-metrics {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 720px) {
+        .page {
+          width: min(100% - 20px, 1320px);
+          padding-top: 18px;
+        }
+
+        .hero,
+        .panel,
+        .report-panel,
+        .wallet-card {
+          padding: 18px;
+        }
+
+        .summary-grid,
+        .lane-grid,
+        .scenario-grid,
+        .wallet-metrics {
+          grid-template-columns: 1fr;
+        }
+
+        textarea {
+          min-height: 320px;
+        }
+
+        h1 {
+          font-size: clamp(2.3rem, 12vw, 3.5rem);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <section class="hero">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="eyebrow">Local-Only Wallet Triage</div>
+            <h1>Quantum Recovery Readiness Scanner</h1>
+            <p>
+              Paste a wallet portfolio snapshot, score which BTC is most exposed
+              to future migration pain, and see whether your seed, passphrase,
+              descriptors, and drill habits are strong enough for a recovery
+              path built around seed ownership proofs.
+            </p>
+          </div>
+          <div class="hero-facts">
+            <article class="fact-card">
+              <strong>What this does</strong>
+              <span>
+                Heuristically scores quantum exposure, recovery confidence, and
+                migration readiness using address type, pubkey exposure,
+                address reuse, and backup metadata.
+              </span>
+            </article>
+            <article class="fact-card">
+              <strong>What this is not</strong>
+              <span>
+                Not chain indexing, not wallet firmware advice, and not a
+                cryptographic verifier. It is an operator-facing readiness tool.
+              </span>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <section class="panel sticky-panel">
+          <div class="panel-head">
+            <div class="panel-intro">
+              <h2>Portfolio Input</h2>
+              <p>
+                Start from a sample, then edit the JSON into your own wallet
+                inventory. The scanner never sends anything off-box.
+              </p>
+            </div>
+            <span class="mini-label">JSON</span>
+          </div>
+
+          <div class="sample-strip" id="sample-strip"></div>
+
+          <label for="portfolio-input" class="mini-label">Editable dataset</label>
+          <textarea
+            id="portfolio-input"
+            spellcheck="false"
+            aria-label="Portfolio JSON input"
+          ></textarea>
+
+          <div class="action-row">
+            <button class="primary-button" id="analyze-button">
+              Analyze Portfolio
+            </button>
+            <button class="secondary-button" id="copy-button">
+              Copy Summary
+            </button>
+            <button class="secondary-button" id="download-button">
+              Download Report
+            </button>
+          </div>
+
+          <div class="error-banner" id="error-banner" role="alert"></div>
+
+          <p class="field-help">
+            Supported account fields:
+            <code>label</code>,
+            <code>balanceBtc</code>,
+            <code>address</code>,
+            <code>scriptType</code>,
+            <code>pubkeyExposure</code> (<code>none</code>,
+            <code>possible</code>, <code>known</code>),
+            <code>addressReuse</code> (<code>none</code>, <code>low</code>,
+            <code>medium</code>, <code>high</code>).
+          </p>
+
+          <pre class="schema-preview" id="schema-preview"></pre>
+          <p class="credit-row">
+            Inputs live in the browser only. Refreshing will keep your last JSON
+            in <code>localStorage</code>, and edits rerun the scan after a short
+            pause.
+          </p>
+        </section>
+
+        <section class="report-shell" id="report-root">
+          <article class="empty-state">
+            <div class="eyebrow">Awaiting Analysis</div>
+            <h2>Load a sample or paste your own wallet inventory.</h2>
+            <p>
+              This MVP treats the portfolio as an operator-maintained snapshot.
+              It is strongest when you know which accounts still rely on reused
+              keys, which seeds are documented correctly, and whether anyone has
+              done a real restore drill lately.
+            </p>
+          </article>
+        </section>
+      </section>
+    </main>
+
+    <script type="module">
+      const STORAGE_KEY = "quantum-recovery-scanner.input";
+      const defaultUsdPerBtc = 81250;
+
+      const samples = {
+        retail: {
+          owner: "Mason Family Cold Storage",
+          usdPerBtc: 81250,
+          wallets: [
+            {
+              label: "Coldcard Singlesig",
+              seedBacked: true,
+              bip39PassphraseUsed: true,
+              passphraseDocumented: false,
+              descriptorsBackedUp: false,
+              xpubBackedUp: true,
+              derivationPathDocumented: true,
+              recoveryDrillMonthsAgo: 19,
+              accounts: [
+                {
+                  label: "Legacy Reuse Bucket",
+                  balanceBtc: 0.86,
+                  address: "1BoatSLRHtKNngkdXEeobR76b53LETtpyT",
+                  pubkeyExposure: "known",
+                  addressReuse: "high",
+                  notes: "Old receive address that stayed in rotation too long."
+                },
+                {
+                  label: "Native SegWit Vault",
+                  balanceBtc: 1.54,
+                  address: "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh",
+                  pubkeyExposure: "none",
+                  addressReuse: "none"
+                },
+                {
+                  label: "Taproot DCA Pocket",
+                  balanceBtc: 0.29,
+                  address: "bc1pt9l2j5l6s8q9m2g8u6w4n3r5t7y9k2c4v6m8a9f3q5j7n2d4s6e8f0g2h4",
+                  pubkeyExposure: "none",
+                  addressReuse: "low"
+                }
+              ]
+            },
+            {
+              label: "Phone Hot Wallet",
+              seedBacked: true,
+              bip39PassphraseUsed: false,
+              passphraseDocumented: true,
+              descriptorsBackedUp: false,
+              xpubBackedUp: false,
+              derivationPathDocumented: false,
+              recoveryDrillMonthsAgo: 4,
+              accounts: [
+                {
+                  label: "Spending Pool",
+                  balanceBtc: 0.07,
+                  address: "bc1q4w46h2at4w46h2at4w46h2at4w46h2a8gj6n9",
+                  pubkeyExposure: "possible",
+                  addressReuse: "medium"
+                }
+              ]
+            }
+          ]
+        },
+        treasury: {
+          owner: "Riverstone Treasury",
+          usdPerBtc: 81250,
+          wallets: [
+            {
+              label: "3-of-5 Vault",
+              seedBacked: true,
+              bip39PassphraseUsed: true,
+              passphraseDocumented: true,
+              descriptorsBackedUp: true,
+              xpubBackedUp: true,
+              cosignerMetadataBackedUp: false,
+              derivationPathDocumented: true,
+              recoveryDrillMonthsAgo: 14,
+              accounts: [
+                {
+                  label: "Primary Treasury Vault",
+                  balanceBtc: 18.4,
+                  scriptType: "p2wsh",
+                  pubkeyExposure: "none",
+                  addressReuse: "none"
+                },
+                {
+                  label: "Legacy Sweep Queue",
+                  balanceBtc: 1.2,
+                  address: "3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy",
+                  pubkeyExposure: "possible",
+                  addressReuse: "low"
+                }
+              ]
+            },
+            {
+              label: "Ops Wallet",
+              seedBacked: true,
+              bip39PassphraseUsed: false,
+              passphraseDocumented: true,
+              descriptorsBackedUp: true,
+              xpubBackedUp: true,
+              derivationPathDocumented: true,
+              recoveryDrillMonthsAgo: 7,
+              accounts: [
+                {
+                  label: "Vendor Disbursements",
+                  balanceBtc: 0.41,
+                  address: "bc1q7u9f7u9f7u9f7u9f7u9f7u9f7u9f7u9frw3d6",
+                  pubkeyExposure: "possible",
+                  addressReuse: "medium"
+                },
+                {
+                  label: "Taproot Change",
+                  balanceBtc: 0.18,
+                  address: "bc1p4v3l9y8t2m6q4k8d1n7s5u3h9a6f2r8m4t1w7c5x9z3p6l2q8s4v6n0d2k4",
+                  pubkeyExposure: "none",
+                  addressReuse: "low"
+                }
+              ]
+            }
+          ]
+        },
+        estate: {
+          owner: "Estate Recovery Mess",
+          usdPerBtc: 81250,
+          wallets: [
+            {
+              label: "2012 Paper Wallet Stack",
+              seedBacked: false,
+              bip39PassphraseUsed: false,
+              passphraseDocumented: false,
+              descriptorsBackedUp: false,
+              xpubBackedUp: false,
+              derivationPathDocumented: false,
+              recoveryDrillMonthsAgo: 48,
+              accounts: [
+                {
+                  label: "Paper Wallet A",
+                  balanceBtc: 3.2,
+                  scriptType: "p2pk",
+                  pubkeyExposure: "known",
+                  addressReuse: "none"
+                },
+                {
+                  label: "Exchange Sweep Address",
+                  balanceBtc: 1.14,
+                  address: "17VZNX1SN5NtKa8UQFxwQbFeFc3iqRYhem",
+                  pubkeyExposure: "known",
+                  addressReuse: "high"
+                }
+              ]
+            },
+            {
+              label: "Lost Laptop Core Wallet",
+              seedBacked: false,
+              bip39PassphraseUsed: false,
+              passphraseDocumented: false,
+              descriptorsBackedUp: false,
+              xpubBackedUp: false,
+              derivationPathDocumented: false,
+              accounts: [
+                {
+                  label: "Unknown Legacy Account",
+                  balanceBtc: 0.92,
+                  scriptType: "unknown",
+                  pubkeyExposure: "possible",
+                  addressReuse: "medium"
+                }
+              ]
+            }
+          ]
+        }
+      };
+
+      const sampleButtons = [
+        { key: "retail", label: "Retail Saver" },
+        { key: "treasury", label: "Treasury Vault" },
+        { key: "estate", label: "Estate Cleanup" }
+      ];
+
+      const scenarios = {
+        advisory: {
+          key: "advisory",
+          label: "Advisory",
+          short: "Research mode",
+          description:
+            "Nothing has flipped yet. Use this to clean up weak backups and isolate obviously exposed balance before any protocol pressure exists.",
+          exposureWeight: 0.38,
+          recoveryWeight: 0.62,
+          seedBonus: 4,
+          noSeedPenalty: -6,
+          knownExposureBoost: 0,
+          possibleExposureBoost: 0,
+          legacyBoost: { p2pk: 0, p2pkh: 0, p2sh: 0, p2wpkh: 0, p2wsh: 0, p2tr: 0, unknown: 0 },
+          reuseBoost: { none: 0, low: 0, medium: 0, high: 0 },
+          atRiskThreshold: 70
+        },
+        migration: {
+          key: "migration",
+          label: "Migration Window",
+          short: "Coordinated sweep pressure",
+          description:
+            "Assume wallet teams and operators are actively moving exposed balance. Legacy pockets and incomplete backup trails become meaningfully more dangerous.",
+          exposureWeight: 0.43,
+          recoveryWeight: 0.57,
+          seedBonus: 2,
+          noSeedPenalty: -11,
+          knownExposureBoost: 12,
+          possibleExposureBoost: 6,
+          legacyBoost: { p2pk: 10, p2pkh: 8, p2sh: 6, p2wpkh: 2, p2wsh: 2, p2tr: 0, unknown: 7 },
+          reuseBoost: { none: 0, low: 1, medium: 4, high: 7 },
+          atRiskThreshold: 60
+        },
+        emergency: {
+          key: "emergency",
+          label: "Emergency Freeze",
+          short: "Assume signature restrictions",
+          description:
+            "Assume a hostile environment where exposed legacy signing paths are being restricted. The tool now punishes public-key exposure and weak seed trails aggressively.",
+          exposureWeight: 0.47,
+          recoveryWeight: 0.53,
+          seedBonus: 0,
+          noSeedPenalty: -18,
+          knownExposureBoost: 24,
+          possibleExposureBoost: 12,
+          legacyBoost: { p2pk: 18, p2pkh: 13, p2sh: 10, p2wpkh: 4, p2wsh: 4, p2tr: 0, unknown: 10 },
+          reuseBoost: { none: 0, low: 2, medium: 6, high: 10 },
+          atRiskThreshold: 50
+        }
+      };
+
+      const scriptBaseRisk = {
+        p2pk: 72,
+        p2pkh: 38,
+        p2sh: 30,
+        p2wpkh: 22,
+        p2wsh: 18,
+        p2tr: 12,
+        unknown: 42
+      };
+
+      const scriptDisplay = {
+        p2pk: "P2PK",
+        p2pkh: "P2PKH",
+        p2sh: "P2SH",
+        p2wpkh: "P2WPKH",
+        p2wsh: "P2WSH",
+        p2tr: "P2TR",
+        unknown: "Unknown"
+      };
+
+      const pubkeyRisk = {
+        none: 0,
+        possible: 14,
+        known: 30
+      };
+
+      const reuseRisk = {
+        none: 0,
+        low: 6,
+        medium: 12,
+        high: 18
+      };
+
+      const state = {
+        activeSample: "retail",
+        activeScenario: "advisory",
+        focusWalletLabel: null,
+        report: null,
+        analysisTimer: null
+      };
+
+      const sampleStrip = document.querySelector("#sample-strip");
+      const inputEl = document.querySelector("#portfolio-input");
+      const schemaPreviewEl = document.querySelector("#schema-preview");
+      const reportRoot = document.querySelector("#report-root");
+      const errorBanner = document.querySelector("#error-banner");
+      const analyzeButton = document.querySelector("#analyze-button");
+      const copyButton = document.querySelector("#copy-button");
+      const downloadButton = document.querySelector("#download-button");
+
+      function clone(value) {
+        return JSON.parse(JSON.stringify(value));
+      }
+
+      function clamp(value, min, max) {
+        return Math.min(max, Math.max(min, value));
+      }
+
+      function numberOr(value, fallback = 0) {
+        const parsed = Number(value);
+        return Number.isFinite(parsed) ? parsed : fallback;
+      }
+
+      function asBoolean(value) {
+        if (typeof value === "boolean") return value;
+        if (typeof value === "string") {
+          return ["true", "yes", "1"].includes(value.trim().toLowerCase());
+        }
+        return Boolean(value);
+      }
+
+      function normalizeEnum(value, allowed, fallback) {
+        const candidate = typeof value === "string" ? value.trim().toLowerCase() : "";
+        return allowed.includes(candidate) ? candidate : fallback;
+      }
+
+      function weightedAverage(items, valueKey, weightKey) {
+        let totalWeight = 0;
+        let totalValue = 0;
+
+        for (const item of items) {
+          const weight = Math.max(numberOr(item[weightKey], 0), 0);
+          const value = numberOr(item[valueKey], 0);
+          const actualWeight = weight > 0 ? weight : 1;
+          totalWeight += actualWeight;
+          totalValue += value * actualWeight;
+        }
+
+        return totalWeight ? totalValue / totalWeight : 0;
+      }
+
+      function uniqueActionList(actions) {
+        const seen = new Set();
+        return actions.filter((action) => {
+          const key = `${action.lane}:${action.text}`;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
+      }
+
+      function formatBtc(value) {
+        return `${numberOr(value, 0).toFixed(value >= 10 ? 2 : 3)} BTC`;
+      }
+
+      function formatUsd(value) {
+        return new Intl.NumberFormat("en-US", {
+          style: "currency",
+          currency: "USD",
+          maximumFractionDigits: 0
+        }).format(numberOr(value, 0));
+      }
+
+      function inferScriptType(account) {
+        const explicit = normalizeEnum(account.scriptType, Object.keys(scriptBaseRisk), "");
+        if (explicit) return explicit;
+
+        const rawAddress = typeof account.address === "string" ? account.address.trim().toLowerCase() : "";
+        if (!rawAddress) return "unknown";
+        if (rawAddress.startsWith("bc1p") || rawAddress.startsWith("tb1p")) return "p2tr";
+        if (rawAddress.startsWith("bc1q") || rawAddress.startsWith("tb1q")) {
+          return rawAddress.length > 50 ? "p2wsh" : "p2wpkh";
+        }
+        if (rawAddress.startsWith("3") || rawAddress.startsWith("2")) return "p2sh";
+        if (rawAddress.startsWith("1") || rawAddress.startsWith("m") || rawAddress.startsWith("n")) {
+          return "p2pkh";
+        }
+        return "unknown";
+      }
+
+      function scoreExposure(account) {
+        const scriptType = inferScriptType(account);
+        let pubkeyExposure = normalizeEnum(account.pubkeyExposure, ["none", "possible", "known"], "possible");
+        const addressReuse = normalizeEnum(account.addressReuse, ["none", "low", "medium", "high"], "low");
+
+        if (scriptType === "p2pk") {
+          pubkeyExposure = "known";
+        }
+
+        let score = scriptBaseRisk[scriptType] + pubkeyRisk[pubkeyExposure] + reuseRisk[addressReuse];
+        score = clamp(score, 0, 100);
+
+        const findings = [];
+        const actions = [];
+
+        if (scriptType === "p2pk") {
+          findings.push("Bare public keys are already exposed on-chain.");
+          actions.push({
+            lane: "immediate",
+            text: "Prioritize any remaining P2PK outputs for isolation or migration planning. They are already on the wrong side of the quantum exposure line."
+          });
+        }
+
+        if (pubkeyExposure === "known") {
+          findings.push("This account is tied to a public key that is already known.");
+          actions.push({
+            lane: "immediate",
+            text: "Stop receiving to accounts with known public-key exposure and plan a controlled sweep into fresh script paths."
+          });
+        } else if (pubkeyExposure === "possible") {
+          findings.push("Public-key exposure may exist because this account has already been spent from or mixed operationally.");
+        } else {
+          findings.push("No explicit public-key exposure was recorded for this account.");
+        }
+
+        if (addressReuse === "high" || addressReuse === "medium") {
+          findings.push("Address reuse increases the chance that old operational habits strand coins during migration.");
+          actions.push({
+            lane: addressReuse === "high" ? "immediate" : "month",
+            text: "Eliminate receive-address reuse and split legacy pockets from clean receive flows."
+          });
+        }
+
+        if (scriptType === "unknown") {
+          findings.push("Script type is unknown, so the score is conservative.");
+          actions.push({
+            lane: "month",
+            text: "Classify unknown outputs by descriptor or script template before depending on this report."
+          });
+        }
+
+        if (scriptType === "p2sh" || scriptType === "p2pkh") {
+          actions.push({
+            lane: "month",
+            text: "Inventory older P2SH or P2PKH balance separately from newer SegWit and Taproot accounts."
+          });
+        }
+
+        const band = score >= 75 ? "critical" : score >= 50 ? "elevated" : "contained";
+
+        return {
+          label: account.label || "Unnamed account",
+          balanceBtc: Math.max(numberOr(account.balanceBtc, 0), 0),
+          scriptType,
+          pubkeyExposure,
+          addressReuse,
+          score,
+          band,
+          findings,
+          actions,
+          notes: account.notes || ""
+        };
+      }
+
+      function assessBackup(wallet, accounts) {
+        const findings = [];
+        const actions = [];
+        let score = 12;
+
+        const seedBacked = asBoolean(wallet.seedBacked);
+        const passphraseUsed = asBoolean(wallet.bip39PassphraseUsed);
+        const passphraseDocumented = asBoolean(wallet.passphraseDocumented);
+        const descriptorsBackedUp = asBoolean(wallet.descriptorsBackedUp);
+        const xpubBackedUp = asBoolean(wallet.xpubBackedUp);
+        const derivationPathDocumented =
+          wallet.derivationPathDocumented === undefined
+            ? descriptorsBackedUp || xpubBackedUp
+            : asBoolean(wallet.derivationPathDocumented);
+        const hasMultisig = accounts.some((account) => ["p2sh", "p2wsh"].includes(account.scriptType));
+        const cosignerMetadataBackedUp = asBoolean(wallet.cosignerMetadataBackedUp);
+        const drillMonths = numberOr(wallet.recoveryDrillMonthsAgo, Number.NaN);
+
+        if (seedBacked) {
+          score += 32;
+          findings.push("Seed backup exists.");
+        } else {
+          findings.push("No seed backup is recorded.");
+          actions.push({
+            lane: "immediate",
+            text: "Inventory every signer, backup artifact, and wallet origin. Non-seed wallets may not benefit from seed-based recovery proofs at all."
+          });
+        }
+
+        if (passphraseUsed) {
+          if (passphraseDocumented) {
+            score += 16;
+            findings.push("BIP39 passphrase is documented.");
+          } else {
+            score -= 16;
+            findings.push("BIP39 passphrase exists but is not documented in the recovery path.");
+            actions.push({
+              lane: "immediate",
+              text: "Document the BIP39 passphrase alongside the seed words, not in operator memory."
+            });
+          }
+        } else {
+          score += 8;
+          findings.push("No additional BIP39 passphrase burden was declared.");
+        }
+
+        if (descriptorsBackedUp) {
+          score += 14;
+          findings.push("Descriptors are backed up.");
+        } else {
+          actions.push({
+            lane: "month",
+            text: "Export descriptors and derivation paths for every account before any migration event forces you to reconstruct wallet structure under pressure."
+          });
+        }
+
+        if (xpubBackedUp) {
+          score += 10;
+        } else {
+          actions.push({
+            lane: "month",
+            text: "Archive xpubs, master fingerprints, and account labels to speed future wallet reconstruction."
+          });
+        }
+
+        if (derivationPathDocumented) {
+          score += 8;
+        } else {
+          findings.push("Derivation paths are not documented.");
+          actions.push({
+            lane: "month",
+            text: "Write down derivation paths and wallet software assumptions while the environment still works."
+          });
+        }
+
+        if (hasMultisig) {
+          if (cosignerMetadataBackedUp) {
+            score += 10;
+            findings.push("Multisig cosigner metadata is present.");
+          } else {
+            score -= 12;
+            findings.push("Multisig wallet is missing quorum or cosigner metadata.");
+            actions.push({
+              lane: "immediate",
+              text: "Archive quorum details, cosigner xpubs, fingerprints, device models, and firmware assumptions for every multisig wallet."
+            });
+          }
+        }
+
+        if (Number.isFinite(drillMonths)) {
+          if (drillMonths <= 6) {
+            score += 14;
+            findings.push("Recovery drill is recent.");
+          } else if (drillMonths <= 12) {
+            score += 8;
+            findings.push("Recovery drill is within the last year.");
+          } else if (drillMonths <= 24) {
+            findings.push("Recovery drill is aging out.");
+            actions.push({
+              lane: "month",
+              text: "Repeat the recovery drill on a spare device before hardware, software, or operator memory drifts further."
+            });
+          } else {
+            score -= 10;
+            findings.push("Recovery drill is stale.");
+            actions.push({
+              lane: "immediate",
+              text: "Run an offline restore drill now. A seed that has not been restored recently is an assumption, not a backup."
+            });
+          }
+        } else {
+          score -= 6;
+          actions.push({
+            lane: "month",
+            text: "Schedule a real recovery drill and record the exact recovery steps that were actually needed."
+          });
+        }
+
+        const seedProofViable =
+          seedBacked &&
+          (!passphraseUsed || passphraseDocumented) &&
+          derivationPathDocumented;
+
+        return {
+          score: clamp(score, 0, 100),
+          seedProofViable,
+          findings,
+          actions
+        };
+      }
+
+      function applyScenario(account, scenario) {
+        const baseScore = numberOr(account.baseScore ?? account.score, 0);
+        const pubkeyBoost =
+          account.pubkeyExposure === "known"
+            ? scenario.knownExposureBoost
+            : account.pubkeyExposure === "possible"
+              ? scenario.possibleExposureBoost
+              : 0;
+        const legacyBoost = scenario.legacyBoost[account.scriptType] ?? scenario.legacyBoost.unknown;
+        const reuseBoost = scenario.reuseBoost[account.addressReuse] ?? 0;
+        const scenarioDelta = pubkeyBoost + legacyBoost + reuseBoost;
+        const score = clamp(baseScore + scenarioDelta, 0, 100);
+        const band = score >= 75 ? "critical" : score >= 50 ? "elevated" : "contained";
+
+        return {
+          ...account,
+          baseScore,
+          score,
+          scenarioDelta,
+          band
+        };
+      }
+
+      function deriveWalletStatus(readiness, exposureScore, scenario) {
+        if (readiness >= 76 && exposureScore < 38) {
+          return { kind: "good", label: "Ready" };
+        }
+        if (scenario.key === "emergency") {
+          return readiness >= 58 ? { kind: "warn", label: "Fragile" } : { kind: "bad", label: "Danger" };
+        }
+        return readiness >= 52 ? { kind: "warn", label: "Fragile" } : { kind: "bad", label: "Danger" };
+      }
+
+      function walletPriorityScore(wallet) {
+        return wallet.exposureScore * 1.15 + (100 - wallet.readiness) + wallet.atRiskBtc * 3;
+      }
+
+      function analyzeWallet(wallet, usdPerBtc, scenario) {
+        const rawAccounts = Array.isArray(wallet.accounts) ? wallet.accounts : [];
+        const baseAccounts = rawAccounts.length
+          ? rawAccounts.map(scoreExposure)
+          : [
+              scoreExposure({
+                label: "Unknown account",
+                balanceBtc: wallet.balanceBtc || 0,
+                scriptType: "unknown",
+                pubkeyExposure: "possible",
+                addressReuse: "low"
+              })
+            ];
+        const accounts = baseAccounts.map((account) => applyScenario(account, scenario));
+
+        const totalBtc = accounts.reduce((sum, account) => sum + account.balanceBtc, 0);
+        const exposureScore = Math.round(weightedAverage(accounts, "score", "balanceBtc"));
+        const backup = assessBackup(wallet, accounts);
+        const recoveryConfidence = backup.score;
+        const readiness = clamp(
+          Math.round(
+            recoveryConfidence * scenario.recoveryWeight +
+              (100 - exposureScore) * scenario.exposureWeight +
+              (backup.seedProofViable ? scenario.seedBonus : scenario.noSeedPenalty)
+          ),
+          0,
+          100
+        );
+        const walletStatus = deriveWalletStatus(readiness, exposureScore, scenario);
+        const atRiskBtc = accounts
+          .filter((account) => account.score >= scenario.atRiskThreshold || account.pubkeyExposure === "known")
+          .reduce((sum, account) => sum + account.balanceBtc, 0);
+        const seedProofCoverageBtc = backup.seedProofViable ? totalBtc : 0;
+        const findings = [...accounts.flatMap((account) => account.findings), ...backup.findings];
+        const actions = uniqueActionList([...accounts.flatMap((account) => account.actions), ...backup.actions]);
+        const summary = summarizeWallet(
+          wallet.label || "Unnamed wallet",
+          exposureScore,
+          recoveryConfidence,
+          readiness,
+          backup.seedProofViable,
+          scenario
+        );
+
+        return {
+          label: wallet.label || "Unnamed wallet",
+          totalBtc,
+          valueUsd: totalBtc * usdPerBtc,
+          exposureScore,
+          recoveryConfidence,
+          readiness,
+          status: walletStatus.kind,
+          statusLabel: walletStatus.label,
+          atRiskBtc,
+          seedProofCoverageBtc,
+          seedProofViable: backup.seedProofViable,
+          accounts,
+          actions,
+          findings,
+          summary
+        };
+      }
+
+      function summarizeWallet(label, exposureScore, recoveryConfidence, readiness, seedProofViable, scenario) {
+        if (exposureScore >= 75) {
+          return `${label} becomes a front-of-queue wallet in ${scenario.label.toLowerCase()} mode. Treat it as migration work, not passive storage.`;
+        }
+        if (recoveryConfidence < 45) {
+          return `${label} may have adequate wallet structure on paper, but the recovery trail is too incomplete to trust once pressure rises.`;
+        }
+        if (!seedProofViable) {
+          return `${label} looks operationally recoverable today, but the seed-to-wallet linkage is still too weak to trust in a stressed migration flow.`;
+        }
+        if (readiness >= 75) {
+          return `${label} is comparatively well positioned: modern script usage, decent backup hygiene, and a believable recovery path if migration pressure arrives.`;
+        }
+        return `${label} is recoverable, but still has enough legacy or documentation drag that a rushed migration would be more stressful than it needs to be.`;
+      }
+
+      function analyzePortfolio(input, scenarioKey) {
+        const scenario = scenarios[scenarioKey] || scenarios.advisory;
+        const usdPerBtc = numberOr(input.usdPerBtc, defaultUsdPerBtc);
+        const wallets = Array.isArray(input.wallets)
+          ? input.wallets.map((wallet) => analyzeWallet(wallet, usdPerBtc, scenario))
+          : [];
+        const totalBtc = wallets.reduce((sum, wallet) => sum + wallet.totalBtc, 0);
+        const totalUsd = totalBtc * usdPerBtc;
+        const exposureScore = Math.round(weightedAverage(wallets, "exposureScore", "totalBtc"));
+        const recoveryConfidence = Math.round(weightedAverage(wallets, "recoveryConfidence", "totalBtc"));
+        const readiness = Math.round(weightedAverage(wallets, "readiness", "totalBtc"));
+        const atRiskBtc = wallets.reduce((sum, wallet) => sum + wallet.atRiskBtc, 0);
+        const seedProofCoverageBtc = wallets.reduce((sum, wallet) => sum + wallet.seedProofCoverageBtc, 0);
+        const actions = uniqueActionList(wallets.flatMap((wallet) => wallet.actions));
+        const strengths = collectStrengths(wallets);
+        const portfolioStatus = readiness >= 75 && exposureScore < 35 ? "good" : readiness >= 52 ? "warn" : "bad";
+        const portfolioStatusLabel = portfolioStatus === "good" ? "Operationally Ready" : portfolioStatus === "warn" ? "Recoverable but Brittle" : "Legacy Danger Zone";
+        const summary = summarizePortfolio(
+          exposureScore,
+          recoveryConfidence,
+          readiness,
+          atRiskBtc,
+          totalBtc,
+          seedProofCoverageBtc,
+          scenario
+        );
+
+        return {
+          owner: input.owner || "Unnamed Portfolio",
+          scenario,
+          usdPerBtc,
+          totalBtc,
+          totalUsd,
+          exposureScore,
+          recoveryConfidence,
+          readiness,
+          atRiskBtc,
+          seedProofCoverageBtc,
+          seedProofCoveragePercent: totalBtc ? Math.round((seedProofCoverageBtc / totalBtc) * 100) : 0,
+          wallets,
+          actions,
+          strengths,
+          portfolioStatus,
+          portfolioStatusLabel,
+          summary,
+          generatedAt: new Date().toISOString()
+        };
+      }
+
+      function collectStrengths(wallets) {
+        const strengths = [];
+        if (wallets.some((wallet) => wallet.seedProofViable && wallet.readiness >= 70)) {
+          strengths.push("At least one wallet already has a believable seed-backed recovery path.");
+        }
+        if (wallets.every((wallet) => wallet.accounts.every((account) => account.scriptType !== "p2pk"))) {
+          strengths.push("No bare P2PK outputs were declared.");
+        }
+        if (wallets.some((wallet) => wallet.accounts.every((account) => account.addressReuse === "none"))) {
+          strengths.push("Some wallets are already operating without receive-address reuse.");
+        }
+        return strengths;
+      }
+
+      function summarizePortfolio(exposureScore, recoveryConfidence, readiness, atRiskBtc, totalBtc, seedProofCoverageBtc, scenario) {
+        const atRiskPercent = totalBtc ? Math.round((atRiskBtc / totalBtc) * 100) : 0;
+        if (readiness >= 75 && exposureScore < 35) {
+          return `In ${scenario.short.toLowerCase()}, most of this portfolio stays in the low-drama zone. The remaining work is operator hygiene: keep drills fresh and assumptions written down.`;
+        }
+        if (atRiskPercent >= 45) {
+          return `${atRiskPercent}% of declared BTC sits in accounts that break badly once ${scenario.short.toLowerCase()} begins. This portfolio needs triage before it needs theory.`;
+        }
+        if (seedProofCoverageBtc < totalBtc * 0.6) {
+          return `The main issue is not raw script exposure. It is that too much balance lacks a clean seed-to-wallet recovery story if migration pressure arrives.`;
+        }
+        if (recoveryConfidence < 55) {
+          return `The wallet mix is survivable, but backup quality is not yet trustworthy enough to depend on a future recovery proof path.`;
+        }
+        return `This portfolio is recoverable but brittle. The next step is to close documentation gaps before any protocol-level urgency forces rushed wallet surgery.`;
+      }
+
+      function renderStatusPill(label, status) {
+        return `<span class="status-pill ${status}">${escapeHtml(label)}</span>`;
+      }
+
+      function getRankedWallets(report) {
+        return [...report.wallets].sort((left, right) => walletPriorityScore(right) - walletPriorityScore(left));
+      }
+
+      function renderSummaryCard(label, value, foot, status) {
+        const compact = value.length > 14 ? " compact" : "";
+        return `
+          <article class="summary-card">
+            <div class="metric-label">${escapeHtml(label)}</div>
+            <strong class="metric-value${compact}">${escapeHtml(value)}</strong>
+            <div class="metric-foot">${escapeHtml(foot)}</div>
+            <div style="margin-top: 14px;">${renderStatusPill(status.label, status.kind)}</div>
+          </article>
+        `;
+      }
+
+      function renderWalletQueueButton(wallet, active) {
+        return `
+          <button
+            class="wallet-queue-button${active ? " active" : ""}"
+            type="button"
+            data-wallet="${escapeHtml(wallet.label)}"
+          >
+            <div class="wallet-queue-top">
+              <strong>${escapeHtml(wallet.label)}</strong>
+              ${renderStatusPill(wallet.statusLabel, wallet.status)}
+            </div>
+            <div class="wallet-queue-meta">
+              ${escapeHtml(`${formatBtc(wallet.totalBtc)} tracked • exposure ${wallet.exposureScore}/100 • readiness ${wallet.readiness}/100`)}
+            </div>
+          </button>
+        `;
+      }
+
+      function renderFocusedWallet(wallet, scenario) {
+        const walletTags = [
+          `${formatBtc(wallet.totalBtc)} tracked`,
+          `${formatUsd(wallet.valueUsd)} notional value`,
+          wallet.seedProofViable ? "seed-proof path plausible" : "seed-proof path weak",
+          scenario.label.toLowerCase()
+        ];
+        const hottestAccounts = [...wallet.accounts].sort((left, right) => right.score - left.score).slice(0, 4);
+        const firstMoves = uniqueActionList(wallet.actions).slice(0, 4);
+
+        return `
+          <article class="wallet-card wallet-highlight ${wallet.status}">
+            <div class="wallet-head">
+              <div class="wallet-title">
+                <span class="mini-label">Focused Wallet</span>
+                <h3>${escapeHtml(wallet.label)}</h3>
+                <p class="wallet-summary">${escapeHtml(wallet.summary)}</p>
+              </div>
+              ${renderStatusPill(wallet.statusLabel, wallet.status)}
+            </div>
+
+            <div class="wallet-tags">
+              ${walletTags.map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}
+            </div>
+
+            <div class="wallet-metrics">
+              <div class="wallet-metric">
+                <div class="mini-label">Quantum Exposure</div>
+                <strong>${wallet.exposureScore}/100</strong>
+              </div>
+              <div class="wallet-metric">
+                <div class="mini-label">Recovery Confidence</div>
+                <strong>${wallet.recoveryConfidence}/100</strong>
+              </div>
+              <div class="wallet-metric">
+                <div class="mini-label">Migration Readiness</div>
+                <strong>${wallet.readiness}/100</strong>
+              </div>
+              <div class="wallet-metric">
+                <div class="mini-label">At-Risk BTC</div>
+                <strong>${formatBtc(wallet.atRiskBtc)}</strong>
+              </div>
+            </div>
+
+            <div class="wallet-body">
+              <section class="subpanel">
+                <h5>Priority Accounts</h5>
+                <div class="account-heat-list">
+                  ${hottestAccounts
+                    .map(
+                      (account) => `
+                        <div class="account-row">
+                          <div class="account-row-top">
+                            <span class="account-label">${escapeHtml(account.label)}</span>
+                            <span class="account-score">${escapeHtml(`${account.score}/100`)}</span>
+                          </div>
+                          <div class="account-row-meta">
+                            ${escapeHtml(`${scriptDisplay[account.scriptType]} • ${formatBtc(account.balanceBtc)} • ${account.band}`)}
+                          </div>
+                          ${
+                            account.scenarioDelta > 0
+                              ? `<div><span class="delta-chip">+${escapeHtml(String(account.scenarioDelta))} scenario pressure</span></div>`
+                              : ""
+                          }
+                        </div>
+                      `
+                    )
+                    .join("")}
+                </div>
+              </section>
+              <section class="subpanel">
+                <h5>First Moves</h5>
+                <ul class="finding-list">
+                  ${firstMoves.length
+                    ? firstMoves.map((action) => `<li>${escapeHtml(action.text)}</li>`).join("")
+                    : wallet.findings.slice(0, 4).map((finding) => `<li>${escapeHtml(finding)}</li>`).join("")}
+                </ul>
+              </section>
+            </div>
+
+            <div class="wallet-body">
+              <section class="subpanel">
+                <h5>Tracked Accounts</h5>
+                <ul class="account-list">
+                  ${wallet.accounts
+                    .map(
+                      (account) => `
+                        <li>
+                          <span class="account-label">${escapeHtml(account.label)}</span>
+                          <span class="account-meta">
+                            ${escapeHtml(scriptDisplay[account.scriptType])} •
+                            ${formatBtc(account.balanceBtc)} •
+                            exposure ${account.score}/100 •
+                            ${escapeHtml(account.band)}
+                          </span>
+                          ${
+                            account.notes
+                              ? `<span class="account-meta">${escapeHtml(account.notes)}</span>`
+                              : ""
+                          }
+                        </li>
+                      `
+                    )
+                    .join("")}
+                </ul>
+              </section>
+              <section class="subpanel">
+                <h5>Key Findings</h5>
+                <ul class="finding-list">
+                  ${wallet.findings.slice(0, 5).map((finding) => `<li>${escapeHtml(finding)}</li>`).join("")}
+                </ul>
+              </section>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderLane(title, actions, emptyMessage) {
+        return `
+          <section class="lane">
+            <h4>${escapeHtml(title)}</h4>
+            ${
+              actions.length
+                ? `<ul>${actions.map((action) => `<li>${escapeHtml(action.text)}</li>`).join("")}</ul>`
+                : `<p class="disclaimer">${escapeHtml(emptyMessage)}</p>`
+            }
+          </section>
+        `;
+      }
+
+      function renderReport(report) {
+        const rankedWallets = getRankedWallets(report);
+        const focusedWallet =
+          rankedWallets.find((wallet) => wallet.label === state.focusWalletLabel) || rankedWallets[0];
+        state.focusWalletLabel = focusedWallet ? focusedWallet.label : null;
+        const immediate = report.actions.filter((action) => action.lane === "immediate");
+        const month = report.actions.filter((action) => action.lane === "month");
+        const monitor = [
+          ...report.actions.filter((action) => action.lane === "monitor"),
+          {
+            lane: "monitor",
+            text: "Track wallet vendor and protocol support for post-quantum migration, especially anything that depends on descriptors or seed-backed recovery proofs."
+          }
+        ];
+
+        reportRoot.innerHTML = `
+          <section class="summary-grid">
+            ${renderSummaryCard(
+              "Portfolio Status",
+              report.portfolioStatusLabel,
+              "Overall triage label for the full wallet set.",
+              { label: report.portfolioStatusLabel, kind: report.portfolioStatus }
+            )}
+            ${renderSummaryCard(
+              "Quantum Exposure",
+              `${report.exposureScore}/100`,
+              `${formatBtc(report.atRiskBtc)} is in clearly exposed or brittle accounts.`,
+              {
+                label: report.exposureScore >= 70 ? "Critical" : report.exposureScore >= 50 ? "Elevated" : "Contained",
+                kind: report.exposureScore >= 70 ? "bad" : report.exposureScore >= 50 ? "warn" : "good"
+              }
+            )}
+            ${renderSummaryCard(
+              "Recovery Confidence",
+              `${report.recoveryConfidence}/100`,
+              `${report.seedProofCoveragePercent}% of BTC has a plausible seed-backed recovery trail.`,
+              {
+                label: report.recoveryConfidence >= 75 ? "Documented" : report.recoveryConfidence >= 55 ? "Mixed" : "Weak",
+                kind: report.recoveryConfidence >= 75 ? "good" : report.recoveryConfidence >= 55 ? "warn" : "bad"
+              }
+            )}
+            ${renderSummaryCard(
+              "Migration Readiness",
+              `${report.readiness}/100`,
+              `${formatBtc(report.totalBtc)} tracked • ${formatUsd(report.totalUsd)} notional`,
+              {
+                label: report.readiness >= 75 ? "Ready" : report.readiness >= 55 ? "Brittle" : "Underprepared",
+                kind: report.readiness >= 75 ? "good" : report.readiness >= 55 ? "warn" : "bad"
+              }
+            )}
+          </section>
+
+          <section class="report-panel">
+            <header>
+              <div>
+                <div class="eyebrow">Stress Test</div>
+                <h3>Interpret The Portfolio Under Pressure</h3>
+              </div>
+            </header>
+            <div class="scenario-grid">
+              ${Object.values(scenarios)
+                .map(
+                  (scenario) => `
+                    <button
+                      class="scenario-button${scenario.key === report.scenario.key ? " active" : ""}"
+                      type="button"
+                      data-scenario="${escapeHtml(scenario.key)}"
+                    >
+                      <span class="mini-label">${escapeHtml(scenario.short)}</span>
+                      <span class="scenario-title">${escapeHtml(scenario.label)}</span>
+                      <span class="scenario-copy">${escapeHtml(scenario.description)}</span>
+                    </button>
+                  `
+                )
+                .join("")}
+            </div>
+            <div class="scenario-readout">
+              <div class="portfolio-tags">
+                <span class="tag">${escapeHtml(`At-risk threshold ${report.scenario.atRiskThreshold}/100`)}</span>
+                <span class="tag">${escapeHtml(`Recovery weight ${Math.round(report.scenario.recoveryWeight * 100)}%`)}</span>
+                <span class="tag">${escapeHtml(`Exposure weight ${Math.round(report.scenario.exposureWeight * 100)}%`)}</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="report-panel">
+            <header>
+              <div>
+                <div class="eyebrow">Portfolio Summary</div>
+                <h2>${escapeHtml(report.owner)}</h2>
+              </div>
+              ${renderStatusPill(report.portfolioStatusLabel, report.portfolioStatus)}
+            </header>
+            <p class="portfolio-summary">${escapeHtml(report.summary)}</p>
+            <div class="portfolio-tags">
+              <span class="tag">${escapeHtml(`${report.wallets.length} wallets`)}</span>
+              <span class="tag">${escapeHtml(`${report.seedProofCoveragePercent}% seed-proof coverage`)}</span>
+              <span class="tag">${escapeHtml(`${formatBtc(report.atRiskBtc)} requires triage`)}</span>
+            </div>
+            ${
+              report.strengths.length
+                ? `
+                  <section class="subpanel" style="margin-top: 18px;">
+                    <h5>Strengths Already Present</h5>
+                    <ul class="finding-list">
+                      ${report.strengths.map((strength) => `<li>${escapeHtml(strength)}</li>`).join("")}
+                    </ul>
+                  </section>
+                `
+                : ""
+            }
+          </section>
+
+          <section class="report-panel">
+            <header>
+              <div>
+                <div class="eyebrow">Priority Queue</div>
+                <h3>What To Do Next</h3>
+              </div>
+            </header>
+            <div class="lane-grid">
+              ${renderLane(
+                "Immediate",
+                immediate,
+                "No critical actions were surfaced from the current data."
+              )}
+              ${renderLane(
+                "This Month",
+                month,
+                "No medium-priority hygiene work was surfaced from the current data."
+              )}
+              ${renderLane(
+                "Monitor",
+                uniqueActionList(monitor),
+                "Keep monitoring wallet support for post-quantum migration paths."
+              )}
+            </div>
+          </section>
+
+          <section class="report-panel">
+            <header>
+              <div>
+                <div class="eyebrow">Risk Focus</div>
+                <h3>Rank Wallets, Then Inspect One Deeply</h3>
+              </div>
+            </header>
+            <div class="wallet-focus-grid">
+              <div class="wallet-queue">
+                ${rankedWallets.map((wallet) => renderWalletQueueButton(wallet, wallet.label === focusedWallet.label)).join("")}
+              </div>
+              <div class="wallet-stack">
+                ${renderFocusedWallet(focusedWallet, report.scenario)}
+              </div>
+            </div>
+          </section>
+
+          <section class="report-panel">
+            <header>
+              <div>
+                <div class="eyebrow">Method</div>
+                <h3>How The Score Works</h3>
+              </div>
+            </header>
+            <div class="method-note">
+              <p>
+                Exposure increases with older script types, known or possible
+                public-key exposure, and receive-address reuse. Recovery
+                confidence improves with seeds, documented passphrases,
+                descriptors, xpubs, derivation notes, cosigner metadata, and
+                recent drills.
+              </p>
+              <ul class="method-list">
+                <li>
+                  <strong>Quantum exposure</strong> is a lower-is-better risk
+                  score for the balance itself.
+                </li>
+                <li>
+                  <strong>Recovery confidence</strong> is a higher-is-better
+                  score for whether you could rebuild wallet control paths under
+                  pressure.
+                </li>
+                <li>
+                  <strong>Migration readiness</strong> blends both, so a tidy
+                  wallet with poor backups still scores poorly.
+                </li>
+              </ul>
+            </div>
+          </section>
+        `;
+      }
+
+      function createMarkdownSummary(report) {
+        const lines = [
+          `# Quantum Recovery Report: ${report.owner}`,
+          "",
+          `- Scenario: ${report.scenario.label}`,
+          `- Portfolio status: ${report.portfolioStatusLabel}`,
+          `- Total tracked: ${formatBtc(report.totalBtc)} (${formatUsd(report.totalUsd)})`,
+          `- Quantum exposure: ${report.exposureScore}/100`,
+          `- Recovery confidence: ${report.recoveryConfidence}/100`,
+          `- Migration readiness: ${report.readiness}/100`,
+          `- BTC requiring triage: ${formatBtc(report.atRiskBtc)}`,
+          `- Plausible seed-proof coverage: ${report.seedProofCoveragePercent}%`,
+          "",
+          "## Immediate",
+          ...report.actions
+            .filter((action) => action.lane === "immediate")
+            .map((action) => `- ${action.text}`),
+          "",
+          "## Wallets",
+          ...report.wallets.map(
+            (wallet) =>
+              `- ${wallet.label}: exposure ${wallet.exposureScore}/100, recovery ${wallet.recoveryConfidence}/100, readiness ${wallet.readiness}/100, tracked ${formatBtc(wallet.totalBtc)}`
+          )
+        ];
+
+        return lines.join("\n");
+      }
+
+      function setError(message) {
+        if (!message) {
+          errorBanner.style.display = "none";
+          errorBanner.textContent = "";
+          return;
+        }
+
+        errorBanner.style.display = "block";
+        errorBanner.textContent = message;
+      }
+
+      function saveInput(text) {
+        localStorage.setItem(STORAGE_KEY, text);
+      }
+
+      function setSample(sampleKey) {
+        state.activeSample = sampleKey;
+        const text = JSON.stringify(clone(samples[sampleKey]), null, 2);
+        inputEl.value = text;
+        saveInput(text);
+        updateSampleButtons();
+        setError("");
+        runAnalysis();
+      }
+
+      function updateSampleButtons() {
+        const buttons = sampleStrip.querySelectorAll("button[data-sample]");
+        for (const button of buttons) {
+          button.classList.toggle("active", button.dataset.sample === state.activeSample);
+        }
+      }
+
+      function parseCurrentInput() {
+        const parsed = JSON.parse(inputEl.value);
+        if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.wallets)) {
+          throw new Error("Top-level JSON must be an object with a wallets array.");
+        }
+        return parsed;
+      }
+
+      function runAnalysis() {
+        try {
+          const input = parseCurrentInput();
+          const report = analyzePortfolio(input, state.activeScenario);
+          if (!report.wallets.length) {
+            throw new Error("Add at least one wallet before running the scanner.");
+          }
+          state.report = report;
+          saveInput(inputEl.value);
+          setError("");
+          renderReport(report);
+        } catch (error) {
+          state.report = null;
+          setError(error instanceof Error ? error.message : "Failed to parse input.");
+        }
+      }
+
+      function downloadReport() {
+        if (!state.report) {
+          setError("Run an analysis first so there is a report to download.");
+          return;
+        }
+
+        const blob = new Blob([JSON.stringify(state.report, null, 2)], {
+          type: "application/json"
+        });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `${state.report.owner.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-").replaceAll(/(^-|-$)/g, "") || "quantum-recovery-report"}.json`;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      async function copySummary() {
+        if (!state.report) {
+          setError("Run an analysis first so there is a summary to copy.");
+          return;
+        }
+
+        try {
+          await navigator.clipboard.writeText(createMarkdownSummary(state.report));
+          setError("Summary copied to clipboard.");
+          window.setTimeout(() => {
+            if (errorBanner.textContent === "Summary copied to clipboard.") {
+              setError("");
+            }
+          }, 1800);
+        } catch (error) {
+          setError("Clipboard access failed. You can still download the JSON report.");
+        }
+      }
+
+      function buildSampleButtons() {
+        sampleStrip.innerHTML = sampleButtons
+          .map(
+            (button) => `
+              <button
+                class="sample-button"
+                type="button"
+                data-sample="${escapeHtml(button.key)}"
+              >
+                ${escapeHtml(button.label)}
+              </button>
+            `
+          )
+          .join("");
+
+        sampleStrip.addEventListener("click", (event) => {
+          const target = event.target;
+          if (!(target instanceof HTMLElement)) return;
+          const button = target.closest("button[data-sample]");
+          if (!button) return;
+          setSample(button.dataset.sample);
+        });
+      }
+
+      function scheduleAnalysis() {
+        saveInput(inputEl.value);
+        window.clearTimeout(state.analysisTimer);
+        state.analysisTimer = window.setTimeout(() => {
+          runAnalysis();
+        }, 420);
+      }
+
+      function initialize() {
+        buildSampleButtons();
+        schemaPreviewEl.textContent = JSON.stringify(
+          {
+            owner: "Portfolio Name",
+            usdPerBtc: 81250,
+            wallets: [
+              {
+                label: "Wallet Label",
+                seedBacked: true,
+                bip39PassphraseUsed: false,
+                passphraseDocumented: true,
+                descriptorsBackedUp: true,
+                xpubBackedUp: true,
+                derivationPathDocumented: true,
+                recoveryDrillMonthsAgo: 8,
+                accounts: [
+                  {
+                    label: "Account Label",
+                    balanceBtc: 0.42,
+                    address: "bc1q...",
+                    pubkeyExposure: "none",
+                    addressReuse: "low"
+                  }
+                ]
+              }
+            ]
+          },
+          null,
+          2
+        );
+
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          inputEl.value = saved;
+        } else {
+          setSample(state.activeSample);
+        }
+
+        updateSampleButtons();
+        analyzeButton.addEventListener("click", runAnalysis);
+        copyButton.addEventListener("click", copySummary);
+        downloadButton.addEventListener("click", downloadReport);
+        inputEl.addEventListener("input", scheduleAnalysis);
+        reportRoot.addEventListener("click", (event) => {
+          const target = event.target;
+          if (!(target instanceof HTMLElement)) return;
+
+          const scenarioButton = target.closest("button[data-scenario]");
+          if (scenarioButton) {
+            const nextScenario = scenarioButton.dataset.scenario;
+            if (nextScenario && nextScenario !== state.activeScenario) {
+              state.activeScenario = nextScenario;
+              runAnalysis();
+            }
+            return;
+          }
+
+          const walletButton = target.closest("button[data-wallet]");
+          if (walletButton && state.report) {
+            state.focusWalletLabel = walletButton.dataset.wallet;
+            renderReport(state.report);
+          }
+        });
+        runAnalysis();
+      }
+
+      initialize();
+    </script>
+  </body>
+</html>
